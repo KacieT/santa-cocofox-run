@@ -47,10 +47,10 @@ h1 {
   transform-origin: center center;
   margin: 0;
 }
-canvas {
-  display: block; 
-  position: absolute; 
-  top: 0; left: 0; 
+#game {
+  display: block;
+  position: absolute;
+  top: 0; left: 0;
   touch-action: none;
 }
 #playerSprite {
@@ -138,9 +138,83 @@ canvas {
 }
 .hidden { display: none !important; }
 
+/* ── 戰績卡：生成按鈕（出現在結束覆蓋層底部）── */
+#cardGenBtn {
+  margin-top: 8px;
+  padding: 5px 16px;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  background: transparent;
+  color: rgba(106,99,224,0.65);
+  border: 1.5px solid rgba(106,99,224,0.4);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.15s;
+}
+#cardGenBtn:active { transform: scale(0.95); }
+
+/* ── 戰績卡：全屏覆蓋層 ── */
+#resultCardOverlay {
+  --button-size: clamp(40px, 14vh, 52px);
+  --gap: 12px;
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  background: rgba(0,0,0,0.88);
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  z-index: 200;
+}
+#resultCardWrapper {
+  grid-row: 2;
+  width: min(450px, 92vw, calc((100vh - 2 * (var(--button-size) + var(--gap) + 8px)) * 0.75));
+  width: min(450px, 92vw, calc((100dvh - 2 * (var(--button-size) + var(--gap) + 8px)) * 0.75));
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  box-shadow: 0 14px 50px rgba(0,0,0,0.75);
+  overflow: hidden;
+}
+#resultCardCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#resultCardBtns {
+  grid-row: 3;
+  align-self: start;
+  margin-top: var(--gap);
+  display: flex;
+  gap: 16px;
+}
+.cardActionBtn {
+  width: var(--button-size);
+  height: var(--button-size);
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px;
+  box-sizing: border-box;
+  transition: transform 0.15s, background 0.15s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cardActionBtn:active { transform: scale(0.9); }
+.cardActionBtn svg { width: 100%; height: 100%; fill: currentColor; }
+.cardActionBtn.cardShare { background: var(--line); border-color: var(--line); }
+.cardActionBtn.cardSave  { background: #2e7d32; border-color: #2e7d32; }
+
 @media screen and (max-height: 500px) and (orientation: landscape) {
   h1 { display: none !important; }
   #hint { margin-top: 5px; }
+
 }
 @media screen and (max-aspect-ratio: 13/9) and (max-width: 800px) {
   html, body { justify-content: flex-start; padding-top: 5%; }
@@ -160,12 +234,31 @@ canvas {
     <div id="overlayText">按空白鍵 / 點擊左半邊螢幕 開始奔跑</div>
     <button id="startBtn">開始遊戲</button>
     <div id="statsDisplay" class="statsRow" style="display:none;"></div>
+    <button id="cardGenBtn" class="hidden">戰績卡</button>
   </div>
 </div>
 <div id="hint">💻 電腦版: 空白鍵/↑ 跳躍 · ↓ 下蹲<br>📱 手機版: 點擊【螢幕左側】跳躍 · 按住【螢幕右側】下蹲</div>
 <div id="portraitAlert">
   🔄 <b>推薦旋轉手機橫屏遊玩！</b><br>
   橫屏會自動放大畫面，視野更寬廣，躲避蟑螂更輕鬆喔！
+</div>
+
+<!-- 戰績卡全屏覆蓋層（fixed，蓋住整個視口） -->
+<div id="resultCardOverlay" class="hidden">
+  <div id="resultCardWrapper">
+    <canvas id="resultCardCanvas" width="750" height="1000"></canvas>
+  </div>
+  <div id="resultCardBtns">
+    <button class="cardActionBtn" id="cardCloseBtn" title="關閉">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+    <button class="cardActionBtn cardShare" id="cardShareBtn" title="分享">
+      <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+    </button>
+    <button class="cardActionBtn cardSave" id="cardSaveBtn" title="儲存圖片">
+      <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+    </button>
+  </div>
 </div>
 
 <script>
@@ -315,33 +408,20 @@ canvas {
   audio.gameOver.volume = 1.0;
 
   let isMuted = false;
-  let isStarting = false;
+  const resultCard = document.getElementById("resultCardOverlay");
   let lastMilestoneScore = 0;
-
-  // ─── 【修正 1/2：BGM】────────────────────────────────────────────
-  // 移除 isBgmPlaying 旗標和 tryPlayBgm()。
-  //
-  // 舊做法的問題：
-  //   unlockAudio() → tryPlayBgm() 會「同步」把 isBgmPlaying 設為 true，
-  //   接著 startGame() → tryPlayBgm() 因旗標已 true 而被跳過。
-  //   若第一次 audio.bgm.play() 被 iOS 拒絕，.catch() 把旗標還原回 false，
-  //   但此時已離開使用者手勢的信任脈絡，後續重試一樣失敗。
-  //
-  // 新做法：
-  //   startGame() 永遠都是由使用者手勢直接觸發（按鍵/點擊/觸碰），
-  //   直接在那裡呼叫 audio.bgm.play() 即可，不需要旗標保護。
-  //   另外加上 visibilitychange 監聽，處理「切換到背景再回來」的情境。
-  // ──────────────────────────────────────────────────────────────────
 
   const images = {
     police: new Image(), cone: new Image(), roach: new Image(),
-    poop: new Image(), gift: new Image()
+    poop: new Image(), gift: new Image(),
+    angryFox: new Image()   // 戰績卡左下角生氣狐狸
   };
   images.police.src = 'Cop2Trans.png';
   images.cone.src = 'TrafficConeTrans.png';
   images.roach.src = 'CockroachTrans.png';
   images.poop.src = 'PoopTrans.png';
   images.gift.src = 'GiftBoxTrans.png';
+  images.angryFox.src = 'CocoFoxAngryTransparent.png';
 
   const SPRITE_W = 76, SPRITE_H = 76;
   const player = { x: 65, y: groundY - 58, w: 44, h: 58, vy: 0, ducking: false, onGround: true };
@@ -412,7 +492,9 @@ canvas {
   }
 
   function playSound(sound) {
-    if (isMuted) return;
+    // 不再用 isMuted 做提前返回：這個做法只能阻止「新播放」，無法停止「已在播放中」的聲音。
+    // 改為完全依賴各 Audio 元素的 .muted 屬性（由 toggleMute 統一設定），
+    // 瀏覽器在音訊引擎層即時套用，按靜音的瞬間所有聲音同步靜音。
     sound.currentTime = 0;
     sound.play().catch(e => console.log("音效播放失敗:", e));
   }
@@ -431,13 +513,15 @@ canvas {
 
   function toggleMute() {
     isMuted = !isMuted;
-    audio.bgm.muted = isMuted;
+    // 對所有音訊元素同時設 .muted，效果音與 BGM 全部在同一瞬間靜音/恢復
+    Object.values(audio).forEach(a => { a.muted = isMuted; });
     muteBtn.innerHTML = isMuted ? '🔇' : '🎵';
   }
   muteBtn.addEventListener('click', toggleMute);
   muteBtn.addEventListener('touchstart', (e) => { e.preventDefault(); toggleMute(); }, { passive: false });
 
   window.addEventListener('keydown', (e)=>{
+    if (!resultCard.classList.contains('hidden')) return;
     if(e.code==='Space' || e.code==='ArrowUp'){ e.preventDefault(); jump(); }
     else if(e.code==='ArrowDown'){ e.preventDefault(); duckStart(); }
     else if(e.code==='KeyR' && state==='gameover'){ startGame(); }
@@ -445,7 +529,7 @@ canvas {
   window.addEventListener('keyup', (e)=>{ if(e.code==='ArrowDown') duckEnd(); });
 
   window.addEventListener('touchstart', (e) => {
-    if (e.target.closest('#muteBtn') || e.target.closest('#startBtn')) return;
+    if (e.target.closest('button, #muteBtn, #resultCardOverlay')) return;
     e.preventDefault();
     if(state !== 'running') { startGame(); return; }
     const touchX = e.touches[0].clientX;
@@ -458,23 +542,48 @@ canvas {
   }, { passive: false });
 
   window.addEventListener('mousedown', (e) => {
-    if (e.target.closest('#muteBtn') || e.target.closest('#startBtn')) return;
+    if (e.target.closest('button, #muteBtn, #resultCardOverlay')) return;
     if (state === 'running') jump();
   });
 
-  startBtn.addEventListener('click', handleStartButtonClick);
+  startBtn.addEventListener('click', startGame);
 
-  // ─── 【修正：startGame 直接呼叫 audio.bgm.play()】────────────────
-  // startGame() 永遠由使用者手勢觸發，在此直接 play() 最可靠。
-  // 瀏覽器的「自動播放政策」只要求 play() 在手勢的同步呼叫堆疊中執行，
-  // 此處完全符合，不需要 isBgmPlaying 旗標或 tryPlayBgm() 的間接包裝。
-  // ──────────────────────────────────────────────────────────────────
+  // 加上 ?audioDebug=1 可在手機上查看播放事件。
+  const audioDebug = new URLSearchParams(location.search).has('audioDebug');
+  let recordAudio;
+  if (audioDebug) {
+    const log = document.createElement('pre');
+    log.style.cssText = 'position:fixed;bottom:0;left:0;max-width:100%;margin:0;z-index:300;background:#000d;color:white;font:11px monospace;white-space:pre-wrap;pointer-events:none';
+    document.body.append(log);
+    const events = [];
+    recordAudio = label => {
+      const bgm = audio.bgm;
+      events.push(`${label} t=${bgm.currentTime.toFixed(2)} ready=${bgm.readyState} paused=${bgm.paused} muted=${bgm.muted} err=${bgm.error?.code || 0}`);
+      log.textContent = events.slice(-7).join('\n');
+    };
+    for (const event of ['play', 'playing', 'pause', 'waiting', 'stalled', 'error']) {
+      audio.bgm.addEventListener(event, () => recordAudio(event));
+    }
+    audio.bgm.addEventListener('timeupdate', () => recordAudio('進度'), { once: true });
+    recordAudio('載入');
+  }
+
+  function playBgm() {
+    recordAudio?.('play()');
+    audio.bgm.play().catch(error => {
+      console.error('BGM 播放失敗', error);
+      recordAudio?.(error.name + ' ' + error.message);
+    });
+  }
+
   function startGame(){
     resetGame();
     state = 'running';
     overlay.classList.add('hidden');
     statsDisplay.style.display = 'none';
-    audio.bgm.play().catch(err => console.log("BGM 播放失敗:", err));
+    document.getElementById('cardGenBtn').classList.add('hidden');
+    resultCard.classList.add('hidden');
+    playBgm();
   }
 
   function endGame(){
@@ -485,6 +594,7 @@ canvas {
     statsDisplay.innerHTML = `<span>💩 便便 x ${poopCount}</span><span>🎁 禮物 x ${giftCount}</span>`;
     statsDisplay.style.display = 'flex';
     overlay.classList.remove('hidden');
+    document.getElementById('cardGenBtn').classList.remove('hidden');
   }
 
   function getPlayerHitbox() {
@@ -786,25 +896,16 @@ canvas {
   resetGame();
   render();
 
-  // ─── 【修正：unlockAudio 改為只負責喚醒 SFX，BGM 交給 startGame】────
-  // 舊版呼叫 tryPlayBgm() 並建立新 AudioContext，但：
-  //   ① tryPlayBgm() 同步設 isBgmPlaying=true → startGame 的重試被擋
-  //   ② new AudioContext() 是全新獨立實例，完全不影響 HTML Audio 元素
-  //
-  // 新版改為對所有「效果音」元素做 play+pause 靜默喚醒，
-  // 讓 iOS Safari 將它們標記為「已授權」，之後在非手勢回呼中也能正常播放。
-  // ──────────────────────────────────────────────────────────────────
+  // 預先啟動短音效。背景音樂由開局和返回頁面時的播放流程管理。
   let audioUnlocked = false;
   function unlockAudio() {
     if (audioUnlocked) return;
     audioUnlocked = true;
 
-    // 靜默喚醒所有 SFX（iOS Safari 要求每個 Audio 元素都在手勢內 play() 過一次）
     const sfxList = [audio.jump, audio.scoreMilestone, audio.getPoop, audio.getGift, audio.gameOver];
     sfxList.forEach(sfx => {
       sfx.play().then(() => { sfx.pause(); sfx.currentTime = 0; }).catch(() => {});
     });
-    // BGM 不在此啟動，由 startGame() 在確切的手勢脈絡中呼叫
 
     document.removeEventListener('touchstart', unlockAudio);
     document.removeEventListener('click', unlockAudio);
@@ -821,16 +922,198 @@ canvas {
   // ──────────────────────────────────────────────────────────────────
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && state === 'running' && !isMuted) {
-      audio.bgm.play().catch(() => {});
+      playBgm();
     }
   });
 
-  function handleStartButtonClick(e) {
-    if (isStarting) return;
-    isStarting = true;
-    if (e && e.type === 'touchstart') e.preventDefault();
-    startGame();
-    setTimeout(() => { isStarting = false; }, 500);
+  // ══════════════════════════════════════════════════════════════════
+  // 戰績卡隨機句子清單
+  // ── 使用方法 ────────────────────────────────────────────────────
+  //   每個物件代表一個分數區間，maxScore 是該區間的上限（不含）。
+  //   在 phrases 陣列裡直接增刪句子字串即可，存檔後立即生效。
+  //   程式會依玩家本次分數，從對應區間隨機抽一句放上戰績卡。
+  //   每個區間至少保留一句，否則會顯示空白。
+  // ══════════════════════════════════════════════════════════════════
+  const RESULT_PHRASES = [
+    {
+      maxScore: 200,        // 0 ~ 199 分
+      phrases: [
+        "喝酒致癌"
+        // 在下方繼續新增，格式：, "你的句子"
+      ]
+    },
+    {
+      maxScore: 800,        // 200 ~ 799 分
+      phrases: [
+        "狐神保佑你保险不生效"
+      ]
+    },
+    {
+      maxScore: 1800,       // 800 ~ 1799 分
+      phrases: [
+        "我擦"
+      ]
+    },
+    {
+      maxScore: Infinity,   // 1800 分以上
+      phrases: [
+        "吃那么多小心宫寒"
+      ]
+    }
+  ];
+
+  function getResultPhrase(currentScore) {
+    const tier = RESULT_PHRASES.find(t => currentScore < t.maxScore)
+                 || RESULT_PHRASES[RESULT_PHRASES.length - 1];
+    const pool = tier.phrases;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // 在 Canvas 中置中繪製可自動換行的文字（依字元拆行，適用中文）
+  function fillTextWrapped(cctx, text, cx, y, maxW, lineH) {
+    const chars = [...text];
+    let line = '', finalY = y;
+    chars.forEach((ch, i) => {
+      const test = line + ch;
+      if (cctx.measureText(test).width > maxW && line !== '') {
+        cctx.fillText(line, cx, finalY);
+        line = ch; finalY += lineH;
+      } else { line = test; }
+    });
+    if (line) cctx.fillText(line, cx, finalY);
+    return finalY;
+  }
+
+  function drawResultCard() {
+    const cc = document.getElementById('resultCardCanvas');
+    const cw = 750, ch = 1000;
+    cc.width = cw; cc.height = ch;
+    const c = cc.getContext('2d');
+
+    // ── 背景：遊戲同款深藍漸層 ──
+    const bgGrad = c.createLinearGradient(0, 0, 0, ch);
+    bgGrad.addColorStop(0, '#0b1d3a');
+    bgGrad.addColorStop(1, '#1c3f66');
+    c.fillStyle = bgGrad; c.fillRect(0, 0, cw, ch);
+
+    // ── 裝飾雪花點 ──
+    const dots = [
+      [55,75,2.4],[190,48,1.6],[620,65,2.2],[708,128,3.2],
+      [35,310,1.8],[725,270,1.5],[72,540,2.0],[662,470,1.8],
+      [115,790,1.4],[688,745,2.6],[360,35,2.0],[390,955,1.6],
+      [540,880,2.2],[200,900,1.5],[650,200,1.8]
+    ];
+    dots.forEach(([x,y,r])=>{
+      c.fillStyle='rgba(255,255,255,0.22)';
+      c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+    });
+
+    // ── 標題 ──
+    c.textAlign = 'center';
+    c.fillStyle = '#ffffff';
+    c.font = 'bold 40px "Courier New", monospace';
+    c.fillText('Coco狐快跑', cw/2, 104);
+
+    // ── 副標 ──
+    c.fillStyle = 'rgba(255,255,255,0.52)';
+    c.font = '20px "Courier New", monospace';
+    c.fillText('本次戰績', cw/2, 142);
+
+    // ── 分隔線 ──
+    const divider = (y) => {
+      c.strokeStyle = 'rgba(255,255,255,0.18)';
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(80,y); c.lineTo(cw-80,y); c.stroke();
+    };
+    divider(170);
+
+    // ── 分數標籤 ──
+    c.fillStyle = 'rgba(255,255,255,0.48)';
+    c.font = '19px "Courier New", monospace';
+    c.fillText('本次分數', cw/2, 224);
+
+    // ── 大分數（金色）──
+    c.fillStyle = '#ffd166';
+    c.font = 'bold 90px "Courier New", monospace';
+    c.fillText(Math.floor(score).toString().padStart(5,'0'), cw/2, 334);
+
+    // ── 最高紀錄 ──
+    c.fillStyle = 'rgba(255,255,255,0.62)';
+    c.font = '23px "Courier New", monospace';
+    c.fillText('最高紀錄　' + best.toString().padStart(5,'0'), cw/2, 390);
+
+    divider(422);
+
+    // ── 收集物統計 ──
+    c.fillStyle = '#ffffff';
+    c.font = '27px "Courier New", monospace';
+    c.fillText('🎁　禮物　× ' + giftCount, cw/2, 486);
+    c.fillText('💩　便便　× ' + poopCount, cw/2, 542);
+
+    divider(578);
+
+    // ── 隨機句子（珊瑚橙，置中，超長自動換行）──
+    c.fillStyle = '#f2604a';
+    c.font = '25px "Courier New", monospace';
+    const phrase = '「' + getResultPhrase(Math.floor(score)) + '」';
+    fillTextWrapped(c, phrase, cw/2, 645, cw - 140, 38);
+
+    // ── 生氣狐狸（左下角）──
+    const fox = images.angryFox;
+    if (fox && fox.complete && fox.naturalWidth > 0) {
+      const foxH = 188;
+      const foxW = (fox.naturalWidth / fox.naturalHeight) * foxH;
+      c.drawImage(fox, 18, ch - foxH - 18, foxW, foxH);
+    }
+
+    // ── 浮水印（右下角）──
+    c.fillStyle = 'rgba(255,255,255,0.28)';
+    c.font = '15px "Courier New", monospace';
+    c.textAlign = 'right';
+    c.fillText('Coco狐快跑', cw - 28, ch - 22);
+    c.textAlign = 'center';
+  }
+
+  // ── 戰績卡按鈕事件 ──
+  document.getElementById('cardGenBtn').addEventListener('click', () => {
+    drawResultCard();
+    resultCard.classList.remove('hidden');
+  });
+  document.getElementById('cardCloseBtn').addEventListener('click', () => {
+    resultCard.classList.add('hidden');
+  });
+
+  document.getElementById('cardShareBtn').addEventListener('click', async () => {
+    const cc = document.getElementById('resultCardCanvas');
+    cc.toBlob(async (blob) => {
+      const file = new File([blob], 'coco-fox-result.png', { type: 'image/png' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: 'Coco狐快跑 戰績',
+            text: `我在 Coco狐快跑 跑了 ${Math.floor(score)} 分！`,
+            files: [file]
+          });
+        } catch(e) {
+          // 使用者取消或分享失敗，退而求其下載
+          if (e.name !== 'AbortError') saveCard(cc);
+        }
+      } else {
+        // 桌面或不支援 Web Share API → 直接下載
+        saveCard(cc);
+      }
+    }, 'image/png');
+  });
+
+  document.getElementById('cardSaveBtn').addEventListener('click', () => {
+    saveCard(document.getElementById('resultCardCanvas'));
+  });
+
+  function saveCard(cc) {
+    const a = document.createElement('a');
+    a.download = 'coco-fox-result.png';
+    a.href = cc.toDataURL('image/png');
+    a.click();
   }
 
   requestAnimationFrame((time) => { lastTime = time; loop(time); });
